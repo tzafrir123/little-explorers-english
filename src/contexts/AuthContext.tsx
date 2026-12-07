@@ -6,6 +6,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
+import { classifySignupFailure, signupFailureMessage } from "@/lib/signup-errors";
 
 interface Profile {
   id: string;
@@ -93,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, [fetchProfile]);
 
-  // Signup: Create new user via edge function (bypasses HIBP password check)
+  // Signup: Create new user via edge function; server enforces password protection.
   const signUp = async (
     username: string,
     password: string,
@@ -112,7 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (existing) return { error: "השם הזה כבר תפוס, נסו שם אחר 😊" };
 
-    // Use edge function to create user (admin API bypasses HIBP)
+    // Use edge function to create user; keep server password rules intact.
     const { data: fnData, error: fnError } = await supabase.functions.invoke("signup", {
       body: {
         email: usernameToEmail(trimmed),
@@ -123,11 +124,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     if (fnError || fnData?.error) {
-      const msg = fnData?.error || fnError?.message || "";
-      if (msg.includes("already registered")) {
-        return { error: "השם הזה כבר תפוס, נסו שם אחר 😊" };
-      }
-      return { error: "משהו השתבש, נסו שוב 🤔" };
+      const failure = await classifySignupFailure(fnData, fnError);
+      return { error: signupFailureMessage[failure] };
     }
 
     // Sign in with the created credentials to establish session

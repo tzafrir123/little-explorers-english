@@ -85,6 +85,7 @@ const SignupPage = () => {
                 maxLength={20}
                 className="w-full h-14 rounded-2xl border-2 border-input bg-background px-4 pl-12 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                 autoComplete="new-password"
+                aria-describedby="signup-password-rules"
               />
               <button
                 type="button"
@@ -94,7 +95,7 @@ const SignupPage = () => {
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">לפחות 6 תווים (אפשר גם מספרים)</p>
+            <p id="signup-password-rules" className="text-xs text-muted-foreground mt-1">לפחות 6 תווים • אפשר אותיות ומספרים • לא סיסמה נפוצה או קלה לניחוש</p>
           </div>
 
           {/* Language picker - kid-friendly big buttons */}
@@ -125,6 +126,7 @@ const SignupPage = () => {
           {/* Error message */}
           {error && (
             <motion.p
+              role="alert"
               initial={{ opacity: 0, y: -5 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-destructive text-center font-bold text-sm bg-destructive/10 rounded-xl p-3"
